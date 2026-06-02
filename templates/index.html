@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>News Aggregator</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        .done-text { color: #ef4444 !important; }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen p-8">
+
+    <div class="max-w-4xl mx-auto bg-white shadow-md rounded-lg overflow-hidden">
+        <div class="bg-gray-800 text-white px-6 py-4">
+            <h1 class="text-2xl font-bold tracking-wide">NEWS</h1>
+        </div>
+
+        <div>
+            {% for source, articles in grouped_articles.items() %}
+            <div class="bg-gray-200 px-6 py-2 font-bold text-gray-700 border-y border-gray-300 tracking-wider text-sm uppercase">
+                {{ source }}
+            </div>
+            
+            <div class="divide-y divide-gray-100">
+                {% for article in articles %}
+                <div class="flex items-center justify-between p-4 hover:bg-gray-50 transition" id="row-{{ article.id }}">
+                    <div class="flex-1 min-w-0 mr-4">
+                        <span class="text-gray-400 font-mono mr-2">{{ article.id }}</span>
+                        <a href="#" 
+                           onclick="openTextWindow(event, '{{ article.url }}')"
+                           id="title-{{ article.id }}"
+                           class="text-lg font-medium text-gray-900 hover:underline {% if article.is_done %}done-text{% endif %}">
+                            {{ article.title }}
+                        </a>
+                    </div>
+
+                    <div class="flex space-x-2 shrink-0">
+                        <button onclick="markAsDone('{{ article.url }}', '{{ article.id }}')" 
+                                class="px-3 py-1 bg-gray-600 text-white font-semibold rounded hover:bg-gray-700 transition text-sm shadow-sm">
+                            D
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script>
+        // Opens clean text view in a customizable popup window
+        function openTextWindow(event, targetUrl) {
+            event.preventDefault(); 
+            
+            const width = 800;
+            const height = 700;
+            const left = (screen.width / 2) - (width / 2);
+            const top = (screen.height / 2) - (height / 2);
+            
+            const textOnlyEndpoint = `/text-only?url=${encodeURIComponent(targetUrl)}`;
+            
+            window.open(
+                textOnlyEndpoint, 
+                '_blank', 
+                `width=${width},height=${height},top=${top},left=${left},resizable=yes,scrollbars=yes`
+            );
+        }
+
+        // Marks item as read and turns text red
+        async function markAsDone(url, id) {
+            const titleElement = document.getElementById(`title-${id}`);
+            if (titleElement) {
+                titleElement.classList.add('done-text');
+            }
+            try {
+                await fetch('/mark-done', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url: url })
+                });
+            } catch (err) {
+                console.error("Failed to mark entry:", err);
+            }
+        }
+    </script>
+</body>
+</html>

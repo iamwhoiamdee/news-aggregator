@@ -1,0 +1,5 @@
+Flask==3.0.2
+requests==2.31.0
+beautifulsoup4==4.12.3
+google-genai==0.1.1
+gunicorn==21.2.0
